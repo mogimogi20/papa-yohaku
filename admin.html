@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理画面 | mogiパパの余白を楽しむ時間</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-tab-nav {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #aaa;
+            cursor: pointer;
+            padding: 10px 20px;
+        }
+
+        .tab-btn.active {
+            color: var(--color-main);
+            border-bottom: 3px solid var(--color-main);
+        }
+
+        .admin-section {
+            display: none;
+            padding: 20px;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 850px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-card,
+        .list-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            height: fit-content;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea {
+            height: 120px;
+        }
+
+        .drop-zone {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed var(--color-main);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .drop-zone--over {
+            background: rgba(141, 163, 153, 0.1);
+        }
+
+        .drop-zone__text {
+            color: var(--color-main);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .drop-zone__thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .status-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            display: none;
+        }
+
+        .success {
+            display: block;
+            background: #e6ffed;
+            color: #2ea44f;
+        }
+
+        .error {
+            display: block;
+            background: #ffeef0;
+            color: #cf222e;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit {
+            background: var(--color-base);
+            color: var(--color-main);
+        }
+
+        .btn-delete {
+            background: #ffeef0;
+            color: #cf222e;
+        }
+
+        .btn-save {
+            background: var(--color-main);
+            color: white;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="padding: 40px 20px;">
+        <div style="text-align: center; margin-bottom: 20px;"><a href="index.html"
+                style="color: grey; font-weight: 600;">← サイトを確認する</a></div>
+
+        <nav class="admin-tab-nav">
+            <button class="tab-btn active" onclick="showSection('logs-sec', this)">ログ</button>
+            <button class="tab-btn" onclick="showSection('portfolio-sec', this)">ポートフォリオ</button>
+            <button class="tab-btn" onclick="showSection('settings-sec', this)">サイト設定</button>
+        </nav>
+
+        <div id="view-only-banner"
+            style="display:none; background: #fff3cd; color: #856404; padding: 15px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #ffeeba; text-align: center; font-weight: 700;">
+            ⚠️ 現在「閲覧モード」です。データの保存や削除は、ご自身のPC（ローカル環境）で実行してください。
+        </div>
+
+        <!-- ログ管理 -->
+        <div id="logs-sec" class="admin-section active">
+            <div class="admin-container">
+                <div class="form-card">
+                    <h3 id="log-form-title" style="margin-bottom: 20px;">新規ログ投稿</h3>
+                    <form id="log-form">
+                        <input type="hidden" id="log-id">
+                        <div class="form-group"><label>日付</label><input type="text" id="log-date"></div>
+                        <div class="form-group"><label>タイトル</label><input type="text" id="log-title" required></div>
+                        <div class="form-group">
+                            <label>画像</label>
+                            <div class="drop-zone" onclick="triggerFile('log-img-sub')"><span
+                                    class="drop-zone__text">写真をドロップ</span><input type="file" id="log-img-sub"
+                                    accept="image/*" style="display:none" onchange="handleFileChange(this, 'log')">
+                            </div>
+                            <input type="hidden" id="log-image-name">
+                        </div>
+                        <div class="form-group"><label>抜粋</label><input type="text" id="log-excerpt"></div>
+                        <div class="form-group"><label>本文</label><textarea id="log-content" required></textarea></div>
+                        <button type="submit" class="btn-save">保存する</button>
+                        <button type="button" onclick="resetLogForm()" class="btn-small"
+                            style="width:100%; margin-top:10px;">リセット</button>
+                    </form>
+                </div>
+                <div class="list-card">
+                    <h3 style="margin-bottom: 20px;">ログ目録</h3>
+                    <div id="logs-list">読み込み中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ポートフォリオ管理 -->
+        <div id="portfolio-sec" class="admin-section">
+            <div class="admin-container">
+                <div class="form-card">
+                    <h3 id="port-form-title" style="margin-bottom: 20px;">実績追加/編集</h3>
+                    <form id="portfolio-form">
+                        <input type="hidden" id="port-id">
+                        <div class="form-group"><label>タイトル</label><input type="text" id="port-title" required></div>
+                        <div class="form-group"><label>タグ（AI Coding 等）</label><input type="text" id="port-tag"></div>
+                        <div class="form-group"><label>リンク URL</label><input type="text" id="port-link"
+                                placeholder="https://example.com"></div>
+                        <div class="form-group">
+                            <label>画像</label>
+                            <div class="drop-zone" onclick="triggerFile('port-img-sub')"><span
+                                    class="drop-zone__text">写真をドロップ</span><input type="file" id="port-img-sub"
+                                    accept="image/*" style="display:none" onchange="handleFileChange(this, 'port')">
+                            </div>
+                            <input type="hidden" id="port-image-name">
+                        </div>
+                        <div class="form-group"><label>説明文</label><textarea id="port-desc" required></textarea></div>
+                        <button type="submit" class="btn-save">保存する</button>
+                        <button type="button" onclick="resetPortForm()" class="btn-small"
+                            style="width:100%; margin-top:10px;">リセット</button>
+                    </form>
+                </div>
+                <div class="list-card">
+                    <h3 style="margin-bottom: 20px;">実績リスト</h3>
+                    <div id="ports-list">読み込み中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 設定管理 -->
+        <div id="settings-sec" class="admin-section">
+            <div class="form-card" style="max-width: 600px; margin: 0 auto;">
+                <h3 style="margin-bottom: 20px;">基本情報</h3>
+                <form id="settings-form">
+                    <div class="form-group"><label>サイトタイトル</label><input type="text" id="set-title"></div>
+                    <div class="form-group"><label>見出し（Hero）</label><textarea id="set-heroH"></textarea></div>
+                    <div class="form-group"><label>説明文（Hero）</label><textarea id="set-heroS"></textarea></div>
+                    <div class="form-group"><label>プロフ見出し</label><input type="text" id="set-profT"></div>
+                    <div class="form-group"><label>プロフ本文</label><textarea id="set-profC"
+                            style="height: 150px;"></textarea></div>
+                    <button type="submit" class="btn-save">設定を保存</button>
+                </form>
+                <div id="set-status" class="status-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allData = { logs: [], portfolio: [], settings: {} };
+        let currentLogImage = null;
+        let currentPortImage = null;
+
+        function showSection(id, btn) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch('api/all-data?v=' + Date.now());
+                if (res.ok) {
+                    allData = await res.json();
+                } else {
+                    throw new Error('API not available');
+                }
+            } catch (err) {
+                console.log('Falling back to direct JSON file access in admin...');
+                const [logsRes, portRes, settRes] = await Promise.all([
+                    fetch('logs.json?v=' + Date.now()),
+                    fetch('portfolio.json?v=' + Date.now()),
+                    fetch('settings.json?v=' + Date.now())
+                ]);
+                allData.logs = await logsRes.json();
+                allData.portfolio = await portRes.json();
+                allData.settings = await settRes.json();
+
+                // 非ローカル環境ならバナー表示
+                if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                    document.getElementById('view-only-banner').style.display = 'block';
+                    document.querySelectorAll('.btn-save, .btn-delete').forEach(btn => {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.5';
+                        btn.style.cursor = 'not-allowed';
+                    });
+                }
+            }
+            renderLists();
+            fillSettings();
+        }
+
+        function fillSettings() {
+            const s = allData.settings;
+            document.getElementById('set-title').value = s.siteTitle;
+            document.getElementById('set-heroH').value = s.heroHeadline;
+            document.getElementById('set-heroS').value = s.heroSubtext;
+            document.getElementById('set-profT').value = s.profileTitle;
+            document.getElementById('set-profC').value = s.profileContent;
+        }
+
+        document.getElementById('settings-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                siteTitle: document.getElementById('set-title').value,
+                heroHeadline: document.getElementById('set-heroH').value,
+                heroSubtext: document.getElementById('set-heroS').value,
+                profileTitle: document.getElementById('set-profT').value,
+                profileContent: document.getElementById('set-profC').value
+            };
+            await fetch('api/save-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            alert('設定を保存しました');
+        };
+
+        // --- 画像処理共通 ---
+        function triggerFile(id) { document.getElementById(id).click(); }
+        function handleFileChange(input, type) {
+            if (!input.files.length) return;
+            const file = input.files[0];
+            const r = new FileReader();
+            r.readAsDataURL(file);
+            r.onload = () => {
+                if (type === 'log') { currentLogImage = r.result; document.getElementById('log-image-name').value = file.name; updateThumb(input.parentElement, r.result); }
+                else { currentPortImage = r.result; document.getElementById('port-image-name').value = file.name; updateThumb(input.parentElement, r.result); }
+            };
+        }
+        function updateThumb(container, src) {
+            let t = container.querySelector('img');
+            if (!t) { t = document.createElement('img'); t.className = 'drop-zone__thumb'; container.appendChild(t); }
+            t.src = src; container.querySelector('span').style.display = 'none';
+        }
+
+        // --- ログ & ポートフォリオ 共通保存 ---
+        async function saveItem(endpoint, data) {
+            await fetch(endpoint.replace(/^\//, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            loadData();
+        }
+
+        document.getElementById('log-form').onsubmit = (e) => {
+            e.preventDefault();
+            saveItem('/api/save-post', {
+                id: document.getElementById('log-id').value || Date.now().toString(),
+                date: document.getElementById('log-date').value,
+                title: document.getElementById('log-title').value,
+                imageName: document.getElementById('log-image-name').value,
+                image: 'images/logs/' + document.getElementById('log-image-name').value,
+                imageData: currentLogImage,
+                excerpt: document.getElementById('log-excerpt').value,
+                content: document.getElementById('log-content').value
+            });
+            resetLogForm();
+        };
+
+        document.getElementById('portfolio-form').onsubmit = (e) => {
+            e.preventDefault();
+            saveItem('/api/save-portfolio', {
+                id: document.getElementById('port-id').value || ('p' + Date.now()),
+                title: document.getElementById('port-title').value,
+                tag: document.getElementById('port-tag').value,
+                link: document.getElementById('port-link').value || '#',
+                imageName: document.getElementById('port-image-name').value,
+                image: 'images/portfolio/' + document.getElementById('port-image-name').value,
+                imageData: currentPortImage,
+                description: document.getElementById('port-desc').value
+            });
+            resetPortForm();
+        };
+
+        function renderLists() {
+            document.getElementById('logs-list').innerHTML = allData.logs.map(p => `
+                <div class="item-row"><span>${p.title}</span><div><button class="btn-small btn-edit" onclick="editLog('${p.id}')">編集</button> <button class="btn-small btn-delete" onclick="deleteItem('/api/delete-post','${p.id}')">削除</button></div></div>
+            `).join('');
+            document.getElementById('ports-list').innerHTML = allData.portfolio.map(p => `
+                <div class="item-row"><span>${p.title}</span><div><button class="btn-small btn-edit" onclick="editPort('${p.id}')">編集</button> <button class="btn-small btn-delete" onclick="deleteItem('/api/delete-portfolio','${p.id}')">削除</button></div></div>
+            `).join('');
+        }
+
+        async function deleteItem(endpoint, id) { if (confirm('削除しますか？')) { await fetch(endpoint.replace(/^\//, ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); loadData(); } }
+
+        function editLog(id) {
+            const p = allData.logs.find(x => x.id === id);
+            document.getElementById('log-id').value = p.id;
+            document.getElementById('log-title').value = p.title;
+            document.getElementById('log-date').value = p.date;
+            document.getElementById('log-image-name').value = p.image.split('/').pop();
+            document.getElementById('log-excerpt').value = p.excerpt;
+            document.getElementById('log-content').value = p.content;
+            updateThumb(document.querySelector('#logs-sec .drop-zone'), p.image);
+            document.getElementById('log-form-title').innerText = 'ログ編集';
+        }
+        function editPort(id) {
+            const p = allData.portfolio.find(x => x.id === id);
+            document.getElementById('port-id').value = p.id;
+            document.getElementById('port-title').value = p.title;
+            document.getElementById('port-tag').value = p.tag;
+            document.getElementById('port-link').value = p.link || '';
+            document.getElementById('port-image-name').value = p.image.split('/').pop();
+            document.getElementById('port-desc').value = p.description;
+            updateThumb(document.querySelector('#portfolio-sec .drop-zone'), p.image);
+            document.getElementById('port-form-title').innerText = '実績編集';
+        }
+
+        function resetLogForm() {
+            document.getElementById('log-form').reset(); document.getElementById('log-id').value = '';
+            const now = new Date(); document.getElementById('log-date').value = `${now.getFullYear()}.${(now.getMonth() + 1).toString().padStart(2, '0')}.${now.getDate().toString().padStart(2, '0')}`;
+            const img = document.querySelector('#logs-sec img'); if (img) img.remove(); document.querySelector('#logs-sec .drop-zone span').style.display = 'block';
+            currentLogImage = null; document.getElementById('log-form-title').innerText = '新規ログ投稿';
+        }
+        function resetPortForm() {
+            document.getElementById('portfolio-form').reset(); document.getElementById('port-id').value = '';
+            const img = document.querySelector('#portfolio-sec img'); if (img) img.remove(); document.querySelector('#portfolio-sec .drop-zone span').style.display = 'block';
+            currentPortImage = null; document.getElementById('port-form-title').innerText = '実績追加';
+        }
+
+        loadData();
+    </script>
+</body>
+
+</html>

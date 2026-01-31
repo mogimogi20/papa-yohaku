@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mogiパパの余白を楽しむ時間 | 32歳会社員パパの日常ログ</title>
+    <meta name="description" content="32歳、プロダクトマネージャー。育休を経て見つけた、心地よい暮らしの工夫とおすそ分け。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container header__inner">
+            <h1 class="header__title">mogiパパの余白を楽しむ時間</h1>
+            <nav class="header__nav">
+                <ul class="nav-list">
+                    <li><a href="#log">Log</a></li>
+                    <li><a href="#portfolio">Portfolio</a></li>
+                    <li><a href="#profile">Profile</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <button class="hamburger" aria-label="Menu" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero__inner">
+                <div class="hero__content">
+                    <h2 class="hero__headline">
+                        <span class="inline-block">日々の幸せと、</span><span class="inline-block">自分らしさ。</span><br>
+                        <span class="inline-block">そのあいだにある</span><span class="inline-block">「余白」を整える記録。</span>
+                    </h2>
+                    <p class="hero__subtext">
+                        <span class="inline-block">32歳。プロダクトマネージャー。</span><span
+                            class="inline-block">育休を経て見つけた、</span><br>
+                        <span class="inline-block">心地よい暮らしの工夫とおすそ分け。</span>
+                    </p>
+                </div>
+            </div>
+            <div class="hero__image-container">
+                <img src="hero-image.png" alt="Peaceful morning light" class="hero__image">
+            </div>
+        </section>
+
+        <section id="log" class="log">
+            <div class="container container--full-mobile">
+                <div class="section-title">
+                    <span class="section-title__en">Log</span>
+                    <h2 class="section-title__ja">思考と余白のログ</h2>
+                </div>
+                <div class="log__slider-wrapper">
+                    <div class="log__grid" id="log-grid">
+                        <!-- main.jsによって動的に生成されます -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="portfolio" class="portfolio">
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-title__en">Portfolio</span>
+                    <h2 class="section-title__ja">AIとの共創実績</h2>
+                </div>
+                <div class="portfolio__grid" id="portfolio-grid">
+                    <!-- JSで動的に生成 -->
+                </div>
+            </div>
+        </section>
+
+        <section id="profile" class="about">
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-title__en">Profile</span>
+                    <h2 class="section-title__ja">プロフィール</h2>
+                </div>
+                <div class="about__content">
+                    <div class="about__icon-wrapper">
+                        <img src="profile-icon.jpg" alt="mogi" class="about__icon">
+                    </div>
+                    <div class="about__text">
+                        <p>32歳、プロダクトマネージャー。育休を経て、日々の幸せと「自分らしさ」のバランスをゆっくり模索中。娘の笑顔を大切にしながら、AIやガジェットを味方につけて、心に「余白」を作る工夫をしています。誰かのちょっとした悩みを一緒に整理したり、お話ししたりするのが好きです。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact">
+            <div class="container">
+                <div class="section-title">
+                    <span class="section-title__en">Contact</span>
+                    <h2 class="section-title__ja">お問い合わせ</h2>
+                </div>
+                <div class="contact__content">
+                    <p>お気軽にメッセージをお送りください。</p>
+                    <a href="mailto:hello@example.com" class="button">Message Me</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__sns">
+                <a href="#" aria-label="Threads"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 12c-2.9-2.9-2.9-7.6 0-10.5" />
+                        <path d="M12 12c2.9 2.9 7.6 2.9 10.5 0" />
+                        <path d="M12 12c-2.9 2.9-2.9 7.6 0 10.5" />
+                        <path d="M12 12c2.9-2.9 7.6-2.9 10.5 0" />
+                    </svg></a>
+                <!-- Other SNS icons can go here -->
+            </div>
+            <p class="footer__copy">&copy; 2026 mogi</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Logs -->
+    <div id="log-modal" class="modal">
+        <div class="modal__content">
+            <button class="modal__close" aria-label="Close">&times;</button>
+            <div id="modal-body">
+                <!-- Content will be injected -->
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

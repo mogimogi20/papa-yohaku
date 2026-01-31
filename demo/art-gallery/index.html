@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | AI Design Exhibit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Tenor+Sans&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #f0f0f0;
+            --accent: #00e5ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: 'Tenor Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            letter-spacing: 0.5em;
+            font-weight: 700;
+            opacity: 0.1;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .hero-text {
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        .hero-text h1 {
+            font-size: 1.2rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        /* Glitch & Noise Effects */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.05;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iMC42NSIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNuKSIvPjwvc3ZnPg==');
+        }
+
+        @keyframes glitch-emergence {
+            0% {
+                opacity: 0;
+                filter: blur(40px);
+                transform: scale(1.02);
+            }
+
+            100% {
+                opacity: 0.1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+        }
+
+        @keyframes text-reveal {
+            0% {
+                opacity: 0;
+                letter-spacing: 1.5em;
+                filter: blur(10px);
+            }
+
+            100% {
+                opacity: 1;
+                letter-spacing: 0.3em;
+                filter: blur(0);
+            }
+        }
+
+        .logo.animate {
+            animation: glitch-emergence 3s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        .hero-text.animate h1 {
+            animation: text-reveal 2.5s cubic-bezier(0.19, 1, 0.22, 1) 0.5s forwards;
+            opacity: 0;
+        }
+
+        .hero-text.animate p {
+            animation: text-reveal 2.5s cubic-bezier(0.19, 1, 0.22, 1) 0.8s forwards;
+            opacity: 0;
+            letter-spacing: 0.1em;
+        }
+
+        /* Scanline Overlay */
+        header::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.3;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            /* Above noise */
+        }
+
+        nav .logo-text,
+        .nav-links a,
+        .hamburger {
+            mix-blend-mode: difference;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--fg);
+            text-decoration: none;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.5;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            z-index: 11000;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 20px;
+            height: 1px;
+            background: var(--fg);
+            margin: 6px 0;
+            transition: 0.4s;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 100%;
+                height: 100vh;
+                background: #0a0a0a;
+                /* Explicit solid color */
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+                mix-blend-mode: normal;
+                /* Force normal blending for overlay */
+                z-index: 10500;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a {
+                font-size: 1.2rem;
+                mix-blend-mode: normal;
+                /* Text inside solid menu shouldn't blend */
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -5px);
+            }
+        }
+
+        /* Sections */
+        .section-padding {
+            padding: 15vh 5vw;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        #about p {
+            font-size: 1.1rem;
+            line-height: 2;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+        }
+
+        #contact {
+            text-align: center;
+        }
+
+        #contact h2 {
+            font-size: 1.5rem;
+            letter-spacing: 0.3em;
+            margin-bottom: 2rem;
+        }
+
+        #contact a {
+            color: var(--fg);
+            text-decoration: none;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        #contact a:hover {
+            opacity: 1;
+        }
+
+        .gallery {
+            padding: 5vh 5vw;
+        }
+
+        .art-item {
+            margin-bottom: 30vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s ease-out;
+        }
+
+        .art-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .art-image-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            /* Protect images */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .art-image-container img {
+            width: 100%;
+            display: block;
+            transition: transform 2s ease, filter 1s ease;
+            pointer-events: none;
+            /* Block direct interaction */
+            -webkit-user-drag: none;
+        }
+
+        /* Transparent protection layer */
+        .art-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            background: transparent;
+        }
+
+        /* Information Overlay */
+        .art-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            text-align: left;
+            pointer-events: none;
+        }
+
+        /* PC Hover */
+        @media (hover: hover) {
+            .art-image-container:hover .art-info {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .art-image-container:hover img {
+                transform: scale(1.05);
+                filter: brightness(0.7);
+            }
+        }
+
+        /* Mobile Tap / Fallback */
+        .art-image-container.is-active .art-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .art-image-container.is-active img {
+            transform: scale(1.05);
+            filter: brightness(0.7);
+        }
+
+        .art-info h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+            letter-spacing: 0.2em;
+        }
+
+        .art-info p {
+            opacity: 0.8;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            line-height: 1.6;
+        }
+
+        .footer {
+            padding: 10vh 0;
+            text-align: center;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+    <nav>
+        <div class="logo-text"
+            style="font-family: 'Syncopate'; font-weight:700; letter-spacing:0.2em; font-size:0.9rem;">AETHER</div>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#works">Works</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <header>
+        <div class="logo animate">AETHER</div>
+        <div class="hero-text animate">
+            <h1>DIGITAL ALCHEMY</h1>
+            <p>An exploration of AI-synthesized forms and ephemeral structures.</p>
+        </div>
+    </header>
+
+    <section id="about" class="section-padding art-item">
+        <div style="margin-bottom: 3rem;">
+            <p style="font-size: 1.2rem; line-height: 2.2; margin-bottom: 2rem;">
+                AETHERは、人間の直感とアルゴリズムの精密さが交差する地点を探求する、実験的なデザイン・ラボラトリーです。生成AIがどのようにして情緒的、建築的、あるいは有機的な形態として具現化し、21世紀のキャンバスを再定義しうるかを模索しています。
+            </p>
+            <p
+                style="font-size: 0.85rem; line-height: 2; opacity: 0.5; letter-spacing: 0.1em; font-family: 'Tenor Sans', sans-serif;">
+                AETHER is an experimental design laboratory bridging the gap between human intuition and algorithmic
+                precision. We explore how generative AI can manifest as emotional, architectural, and organic forms,
+                redefining the canvas for the 21st century.
+            </p>
+        </div>
+    </section>
+
+    <div class="gallery" id="works">
+        <div class="art-item">
+            <div class="art-image-container">
+                <div class="art-overlay"></div>
+                <img src="assets/art1.png" alt="Fluxus">
+                <div class="art-info">
+                    <h2>FLUXUS 01</h2>
+                    <p>「流動する金属」をテーマに、AIが瞬間のエントロピーを捉えた彫刻的表現。重力から解放された液体銀のフォルムは、静止と運動の境界を曖昧にする。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="art-item">
+            <div class="art-image-container">
+                <div class="art-overlay"></div>
+                <img src="assets/art2.png" alt="Neon Void">
+                <div class="art-info">
+                    <h2>NEON VOID</h2>
+                    <p>物質性を排した仮想空間における「光の建築」の習作。最小限の線と反射によって構成されたこの回廊は、鑑賞者の知覚にのみ存在する静寂な空間を提示する。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="art-item">
+            <div class="art-image-container">
+                <div class="art-overlay"></div>
+                <img src="assets/art3.png" alt="Prism">
+                <div class="art-info">
+                    <h2>PRISMATIC CHORD</h2>
+                    <p>複雑な幾何学的結晶の中を透過する光の回折を、物理シミュレーションによって捉えた光の組曲。暗闇の中で分解されるスペクトルは、デジタルにおける純粋な色彩の調和を奏でる。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="art-item">
+            <div class="art-image-container">
+                <div class="art-overlay"></div>
+                <img src="assets/art4.png" alt="Lumina">
+                <div class="art-info">
+                    <h2>LUMINA CORE</h2>
+                    <p>生命の模倣を通じた有機的秩序の再構築。深海生物の発光プロセスをアルゴリズム化し、無機質なマテリアルの中にパルスとして脈動する「デジタル生命」の抽象を表現。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="art-item">
+            <div class="art-image-container">
+                <div class="art-overlay"></div>
+                <img src="assets/art5.png" alt="Deconstruction">
+                <div class="art-info">
+                    <h2>GLITCHED PAST</h2>
+                    <p>古典主義的造形とデジタルエラーの衝突。不変の象徴である石像を断片化し、データとして処理することで、伝統と革新の間に横たわる時間の不連続性を可視化した。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="contact" class="section-padding art-item">
+        <h2>INQUIRIES</h2>
+        <a href="mailto:hello@aether.studio">hello@aether.studio</a>
+    </section>
+
+    <div class="footer">
+        &copy; 2026 AETHER DESIGN STUDIO
+    </div>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.art-item').forEach(item => observer.observe(item));
+
+        // Hamburger Menu
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        const links = document.querySelectorAll('.nav-links a');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Touch Interactivity for Mobile (Only if hover is not supported)
+        if (window.matchMedia("(hover: none)").matches) {
+            document.querySelectorAll('.art-image-container').forEach(container => {
+                container.addEventListener('click', (e) => {
+                    if (container.classList.contains('is-active')) {
+                        container.classList.remove('is-active');
+                    } else {
+                        document.querySelectorAll('.art-image-container').forEach(c => c.classList.remove('is-active'));
+                        container.classList.add('is-active');
+                    }
+                    e.stopPropagation();
+                });
+            });
+
+            document.addEventListener('click', () => {
+                document.querySelectorAll('.art-image-container').forEach(c => c.classList.remove('is-active'));
+            });
+        }
+
+        // --- Image Protection Logic ---
+        // Disable Right Click across the site (common for high-end portfolio sites)
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('.art-image-container')) {
+                e.preventDefault();
+            }
+        });
+
+        // Disable Save/Copy Shortcuts (Ctrl+S, Cmd+S, Ctrl+C, Cmd+C)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'c' || e.key === 'u')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+
+</html>

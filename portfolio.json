@@ -1,0 +1,10 @@
+[
+    {
+        "id": "p1",
+        "title": "AETHER | AI Design Exhibit",
+        "image": "images/portfolio/aether_thumb.png",
+        "tag": "AI Coding / Creative Direction",
+        "description": "AIの対話から生まれた、仮想の現代美術館サイト。液状の造形美と静寂な空間設計をコンセプトにしています。",
+        "link": "demo/art-gallery/index.html"
+    }
+]
